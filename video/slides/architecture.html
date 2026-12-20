@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="base.css">
+<style>
+.box{position:absolute;background:#fbf6ec;color:#1d2433;border-radius:18px;padding:24px 28px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.box h3{font-family:'Fraunces',serif;font-size:34px;margin-bottom:8px}
+.box p{font-size:23px;color:#5d6677;line-height:1.45}
+.box code{font-family:ui-monospace,Menlo,monospace;font-size:21px;color:#1d2433;background:#f3ead8;padding:2px 8px;border-radius:6px}
+.zone{position:absolute;border:3px dashed;border-radius:26px}
+.zlabel{position:absolute;top:-24px;left:30px;padding:6px 18px;border-radius:999px;font-weight:700;font-size:22px}
+.tag{display:inline-block;margin-top:10px;font-size:19px;font-weight:700;padding:4px 12px;border-radius:999px}
+</style></head><body>
+<div style="position:absolute;left:110px;top:60px">
+ <h2 style="font-size:64px">How it's built</h2>
+ <p style="font-size:28px;color:#c5d0e2;margin-top:8px">Privacy lives in the tool design, not the prompt.</p>
+</div>
+
+<!-- zones -->
+<div class="zone" style="left:560px;top:250px;width:610px;height:720px;border-color:#3b5578"><span class="zlabel" style="background:#16263d;color:#c5d0e2;border:2px solid #3b5578">Vercel serverless · Mumbai</span></div>
+<div class="zone" style="left:1240px;top:250px;width:590px;height:720px;border-color:#c89b3c"><span class="zlabel" style="background:#c89b3c;color:#1d2433">AWS</span></div>
+
+<!-- browser -->
+<div class="box" style="left:90px;top:300px;width:400px">
+ <h3>Organiser page</h3><p>Names, budget, off-limits pairs, dropouts. <b>Never sees who drew whom.</b></p></div>
+<div class="box" style="left:90px;top:620px;width:400px">
+ <h3>Your envelope</h3><p>Single-use invite locks to your device. Wishlist, reveal, ask the Elf.</p></div>
+
+<!-- vercel -->
+<div class="box" style="left:600px;top:290px;width:530px">
+ <h3>API functions</h3><p><code>/api/group</code> organiser · <code>/api/me</code> envelope · <code>/api/elf</code></p></div>
+<div class="box" style="left:600px;top:500px;width:530px">
+ <h3>Draw engine</h3><p>Single gift loop · Hall's-theorem "why not" · dropout <b>splice</b> = 1 envelope changes · late RSVP insert</p></div>
+<div class="box" style="left:600px;top:765px;width:530px">
+ <h3>Turso (libSQL)</h3><p>Groups, people, sealed assignments, activity log</p></div>
+
+<!-- aws -->
+<div class="box" style="left:1280px;top:290px;width:510px">
+ <h3>Strands Agents</h3><p>TypeScript SDK · open source<br>Tools: <code>get_my_recipient()</code> <code>get_exchange_rules()</code><br>Zod structured output → gift cards</p>
+ <span class="tag" style="background:#f6ecd4;color:#8a6418">tools take no arguments</span></div>
+<div class="box" style="left:1280px;top:640px;width:510px">
+ <h3>Amazon Bedrock</h3><p>Claude Haiku 4.5 · us-east-1<br>~5 s per answer, 2 tool calls</p></div>
+
+<!-- arrows -->
+<svg width="1920" height="1080" style="position:absolute;inset:0;pointer-events:none">
+ <defs><marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#eef3fb"/></marker></defs>
+ <g stroke="#eef3fb" stroke-width="4" fill="none" marker-end="url(#a)">
+  <path d="M490 385 L596 345"/>
+  <path d="M490 720 C550 720 545 420 596 420"/>
+  <path d="M865 458 L865 496"/>
+  <path d="M865 700 L865 761"/>
+  <path d="M1130 360 L1276 360"/>
+  <path d="M1535 555 L1535 636"/>
+ </g>
+</svg>
+</body></html>
