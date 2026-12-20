@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your envelope · Sealed Santa</title>
+<link rel="icon" href="/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/"><img class="seal" src="/seal.svg" alt=""> Sealed Santa</a>
+
+  <div id="loadErr" class="notice err hidden"></div>
+
+  <section id="top" style="margin-top:30px" class="hidden">
+    <h1 id="hello"></h1>
+    <p class="lede" id="gmeta"></p>
+  </section>
+
+  <div id="resealed" class="notice gold hidden">
+    <b>Your envelope was resealed.</b> Someone's plans changed, so you have a new person to shop for. Nobody else was told anything.
+    <button id="ackBtn" class="small" style="margin-left:8px">Got it</button>
+  </div>
+
+  <section id="envCard" class="hidden">
+    <button id="env" class="envelope" aria-label="Open your envelope">
+      <div class="flap"></div>
+      <img class="wax" src="/seal.svg" alt="">
+      <div class="tag" id="envTag">Tap to open</div>
+    </button>
+    <p class="hint" style="text-align:center;color:#9fb0ca">Only you can open this. Not the organiser, not the Elf, not anyone else.</p>
+  </section>
+
+  <section id="waiting" class="card dim hidden">
+    <h2>Names haven't been drawn yet</h2>
+    <p style="margin:0">Your organiser will draw soon. Fill in your wishlist below so your Santa knows what to get you. Come back to this page (it's saved on this device) once the draw is done.</p>
+  </section>
+
+  <section id="reveal" class="card reveal hidden">
+    <p style="margin:0;color:var(--muted)">You're Secret Santa for</p>
+    <div class="name" id="rname"></div>
+    <p id="rcity" style="margin:0 0 14px;color:var(--muted)"></p>
+    <h3 style="text-align:left">Their wishlist</h3>
+    <div id="rwish" class="wish"></div>
+
+    <div style="text-align:left;margin-top:22px">
+      <h2 style="display:flex;align-items:center;gap:8px">Ask the Elf</h2>
+      <p class="hint" style="margin-top:0">Gift ideas within budget that can reach them in time. The Elf can only see the person you drew.</p>
+      <form id="elfForm" class="row">
+        <div style="flex:3 1 220px"><label for="elfMsg">Anything the Elf should know? (optional)</label>
+          <input id="elfMsg" maxlength="300" placeholder="e.g. they're always cold, loves chai, just moved to Delhi"></div>
+        <div style="flex:0 0 auto"><button id="elfBtn" class="pine" type="submit">Get ideas</button></div>
+      </form>
+      <div id="elfErr" class="notice err hidden"></div>
+      <p id="elfNote" class="hidden" style="margin:14px 0 0"></p>
+      <div id="ideas" class="ideas"></div>
+      <p id="elfMeta" class="elf-meta hidden"></p>
+    </div>
+  </section>
+
+  <form id="mineForm" class="card hidden">
+    <h2>Your wishlist</h2>
+    <p class="hint" style="margin-top:0">Only the person who drew you will see this.</p>
+    <label for="city">Your city (so gifts can be shipped to you)</label>
+    <input id="city" maxlength="60" placeholder="Pune">
+    <label for="wishlist" style="margin-top:12px">Things you'd love</label>
+    <textarea id="wishlist" maxlength="1200" placeholder="Fuzzy socks (I'm always cold)&#10;Anything with cardamom&#10;A paperback by Ruskin Bond"></textarea>
+    <p style="margin:12px 0 0"><button type="submit">Save</button> <span id="saved" class="chip ok hidden">Saved</span></p>
+  </form>
+</main>
+<script src="/app.js"></script>
+<script>
+let s = hashParam('s')
+let data = null
+
+async function claim(invite) {
+  try {
+    const r = await api('/api/me', { action: 'claim', invite })
+    s = r.s
+    history.replaceState(null, '', '/envelope#s=' + s)
+    return true
+  } catch (e) { showErr('loadErr', e.message); return false }
+}
+
+async function load() {
+  data = await api('/api/me?s=' + encodeURIComponent(s))
+  const { me, group: g, recipient } = data
+  remember('envelope', s, g.name)
+  ;['top', 'mineForm'].forEach(show)
+  $('hello').textContent = `Hi ${me.name}`
+  $('gmeta').textContent = `${g.name} · ${money(g, g.budget)} budget${g.date ? ' · swap on ' + prettyDate(g.date) : ''}`
+  $('city').value = me.city || ''
+  $('wishlist').value = me.wishlist || ''
+  if (g.status !== 'drawn') { show('waiting'); return }
+  hide('waiting')
+  if (data.resealed) show('resealed')
+  show('envCard')
+  $('rname').textContent = recipient.name
+  $('rcity').textContent = recipient.city ? `in ${recipient.city}` : 'city not shared yet'
+  $('rwish').textContent = recipient.wishlist || "They haven't written a wishlist yet. The Elf can still help."
+  if (sessionStorage.getItem('opened-' + s) && !data.resealed) openEnvelope(true)
+}
+
+function openEnvelope(instant) {
+  $('env').classList.add('open')
+  $('envTag').textContent = ''
+  try { sessionStorage.setItem('opened-' + s, '1') } catch {}
+  setTimeout(() => { show('reveal'); hide('envCard') }, instant ? 0 : 750)
+}
+
+$('env').addEventListener('click', () => openEnvelope(false))
+$('ackBtn').addEventListener('click', async () => { hide('resealed'); await api('/api/me', { action: 'ack', s }).catch(() => {}) })
+
+$('mineForm').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  await api('/api/me', { action: 'save', s, city: val('city'), wishlist: val('wishlist') })
+  show('saved'); setTimeout(() => hide('saved'), 1500)
+})
+
+$('elfForm').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  hide('elfErr')
+  const btn = $('elfBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Thinking'
+  try {
+    const r = await api('/api/elf', { s, message: val('elfMsg') })
+    $('elfNote').textContent = r.note; show('elfNote')
+    const g = data.group
+    $('ideas').innerHTML = r.ideas.map((i) => `
+      <article class="idea">
+        <header><b>${esc(i.title)}</b><span class="price">~${esc(money(g, i.price))}</span></header>
+        ${i.fromWishlist ? '<span class="chip gold">on their wishlist</span>' : ''}
+        <p>${esc(i.why)}</p>
+        <p>📦 ${esc(i.arrives)}</p>
+      </article>`).join('')
+    $('elfMeta').textContent = `Strands Agents on Amazon Bedrock · ${(r.ms / 1000).toFixed(1)}s · ${r.left} requests left`
+    show('elfMeta')
+  } catch (err) { showErr('elfErr', err.message) }
+  btn.disabled = false; btn.textContent = 'Get ideas'
+})
+
+;(async () => {
+  const invite = hashParam('i')
+  if (invite && !(await claim(invite))) return
+  if (!s) {
+    const saved = recall().find((m) => m.kind === 'envelope')
+    if (saved) { s = saved.token; history.replaceState(null, '', '/envelope#s=' + s) }
+  }
+  if (!s) return showErr('loadErr', 'Open the invite link your organiser sent you.')
+  load().catch((e) => { forget(s); showErr('loadErr', e.message) })
+})()
+</script>
+</body>
+</html>
