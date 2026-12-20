@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Wax seal">
+  <path fill="#b3261e" d="M50 4c6 0 8 5 13 6s10-2 14 2 1 9 4 13 8 6 8 12-5 8-6 13 2 10-2 14-9 1-13 4-6 8-12 8-8-5-13-6-10 2-14-2-1-9-4-13-8-6-8-12 5-8 6-13-2-10 2-14 9-1 13-4 6-8 12-8z" transform="translate(0 2)"/>
+  <circle cx="50" cy="52" r="28" fill="#8a1c16"/>
+  <circle cx="50" cy="52" r="24" fill="none" stroke="#d9655d" stroke-width="2"/>
+  <path fill="#f3c6c1" d="M50 34l3.2 9.6H63l-7.9 5.8 3 9.6-8.1-5.9-8.1 5.9 3-9.6-7.9-5.8h9.8z"/>
+  <path fill="none" stroke="#f3c6c1" stroke-width="2" stroke-linecap="round" d="M40 64c3 2 6 3 10 3s7-1 10-3"/>
+</svg>

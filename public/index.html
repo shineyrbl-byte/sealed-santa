@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed Santa</title>
+<meta name="description" content="Secret Santa for friends in different cities. Nobody peeks, not even the organiser. Dropouts don't ruin the draw.">
+<link rel="icon" href="/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/"><img class="seal" src="/seal.svg" alt=""> Sealed Santa</a>
+
+  <section style="margin-top:38px">
+    <h1>Secret Santa where nobody peeks.<br>Not even the organiser.</h1>
+    <p class="lede">For friends scattered across cities this winter. Set a budget, keep couples apart, and send everyone a private envelope. If someone drops out the night before, one envelope quietly changes and nobody else finds out a thing.</p>
+  </section>
+
+  <div class="steps">
+    <div><b>1 · Make the list</b><p>Names, a budget, the exchange date. Mark pairs who shouldn't draw each other.</p></div>
+    <div><b>2 · Send envelopes</b><p>Each person gets a one-time link. They add a private wishlist and their city.</p></div>
+    <div><b>3 · Draw, sealed</b><p>Everyone sees only who they drew. Ask the Elf for gift ideas that'll arrive in time.</p></div>
+  </div>
+
+  <form id="create" class="card">
+    <h2>Start an exchange</h2>
+    <div class="row">
+      <div style="flex:2 1 240px"><label for="name">Exchange name</label><input id="name" maxlength="60" placeholder="Hostel Wing C, Christmas 2026" required></div>
+      <div><label for="date">Exchange date</label><input id="date" type="date" value="2026-12-25"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:0 1 110px"><label for="currency">Currency</label>
+        <select id="currency"><option>₹</option><option>$</option><option>€</option><option>£</option></select></div>
+      <div><label for="budget">Budget per gift</label><input id="budget" type="number" min="1" value="800" required></div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="people">Who's in? One name per line</label>
+      <textarea id="people" placeholder="Aanya&#10;Kabir&#10;Meera&#10;Rohan&#10;Zoya"></textarea>
+      <p class="hint">You can add off-limits pairs and late joiners on the next screen. Add yourself too: you'll get your own sealed envelope.</p>
+    </div>
+    <div id="err" class="notice err hidden"></div>
+    <p style="margin:16px 0 0"><button class="big" type="submit">Create exchange</button></p>
+  </form>
+
+  <section id="mine" class="card dim hidden">
+    <h2>Exchanges on this device</h2>
+    <ul id="mineList" class="people"></ul>
+  </section>
+
+  <footer>Built for WeMakeDevs Winter Hacks with Strands Agents and Amazon Bedrock. <a href="https://github.com/shineyrbl-byte/sealed-santa">Source</a>.</footer>
+</main>
+<script src="/app.js"></script>
+<script>
+const f = document.getElementById('create')
+f.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const btn = f.querySelector('button'); btn.disabled = true
+  const people = document.getElementById('people').value.split('\n').map((s) => s.trim()).filter(Boolean)
+  try {
+    const r = await api('/api/group', { action: 'create', name: val('name'), budget: val('budget'), currency: val('currency'), date: val('date'), people })
+    remember('organise', r.k, val('name') || 'Secret Santa')
+    location.href = '/organise#k=' + r.k
+  } catch (err) { showErr('err', err.message); btn.disabled = false }
+})
+const mine = recall()
+if (mine.length) {
+  show('mine')
+  document.getElementById('mineList').innerHTML = mine.map((m) =>
+    `<li><span class="who">${esc(m.name)}<small>${m.kind === 'organise' ? 'You organise this' : 'Your envelope'}</small></span>
+     <a class="btn small" href="/${m.kind === 'organise' ? 'organise#k' : 'envelope#s'}=${encodeURIComponent(m.token)}">Open</a></li>`).join('')
+}
+</script>
+</body>
+</html>
