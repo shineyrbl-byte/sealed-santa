@@ -2,7 +2,7 @@
 
 - **Repo:** https://github.com/shineyrbl-byte/sealed-santa
 - **Live:** https://sealed-santa.vercel.app
-- **Video:** (YouTube link, under 3 min, Public or Unlisted)
+- **Video:** https://youtube.com/shorts/YN1lGZbtRs0
 
 ## Writeup (paste-ready)
 
