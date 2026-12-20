@@ -1,0 +1,12 @@
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:'Instrument Sans',sans-serif;color:#eef3fb;
+ background:radial-gradient(1400px 800px at 75% -10%,#2a4469 0%,transparent 60%),#0f1b2d;position:relative}
+body::before{content:'';position:absolute;inset:0;opacity:.45;background-image:
+ radial-gradient(3px 3px at 30px 40px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 180px 120px,#fff 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 300px 220px,#fff 50%,transparent 51%),radial-gradient(3px 3px at 390px 60px,#fff 50%,transparent 51%);
+ background-size:450px 300px}
+h1,h2{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-1px;line-height:1.02}
+.env{position:absolute;background:linear-gradient(160deg,#fbf6ec,#f3ead8);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+.env .flap{position:absolute;inset:0 0 auto 0;height:60%;background:linear-gradient(180deg,#efe3c9,#e6d6b6);clip-path:polygon(0 0,100% 0,50% 100%)}
+.env img{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%)}
+.chip{display:inline-block;padding:10px 22px;border-radius:999px;font-weight:700}
