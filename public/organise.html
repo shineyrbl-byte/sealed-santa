@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organise · Sealed Santa</title>
+<link rel="icon" href="/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="/"><img class="seal" src="/seal.svg" alt=""> Sealed Santa</a>
+
+  <div id="loadErr" class="notice err hidden"></div>
+
+  <section id="top" style="margin-top:30px" class="hidden">
+    <span id="status" class="chip"></span>
+    <h1 id="gname" style="margin-top:10px"></h1>
+    <p class="lede" id="gmeta"></p>
+  </section>
+
+  <section id="drawCard" class="card hidden">
+    <div class="row" style="align-items:center">
+      <div style="flex:3 1 260px">
+        <h2 id="drawTitle">Ready when you are</h2>
+        <p id="drawText" style="margin:0;color:var(--muted)"></p>
+      </div>
+      <div style="flex:0 0 auto"><button id="drawBtn" class="big">Draw names</button></div>
+    </div>
+    <div id="drawErr" class="notice err hidden"></div>
+  </section>
+
+  <section id="peopleCard" class="card hidden">
+    <h2>Envelopes</h2>
+    <p class="hint" style="margin-top:0">Each invite link works once. When someone opens it, it locks to their device, so if you peek, they'll know.</p>
+    <ul id="people" class="people"></ul>
+    <form id="addForm" class="row" style="margin-top:14px">
+      <div style="flex:3 1 200px"><label for="newName">Late RSVP? Add someone</label><input id="newName" maxlength="40" placeholder="Name"></div>
+      <div style="flex:0 0 auto"><button class="pine" type="submit">Add</button></div>
+    </form>
+    <div id="peopleErr" class="notice err hidden"></div>
+  </section>
+
+  <section id="rulesCard" class="card hidden">
+    <h2>Off-limits pairs</h2>
+    <p class="hint" style="margin-top:0">Couples, siblings, housemates, last year's match. The draw will never pair them.</p>
+    <form id="ruleForm" class="row">
+      <div><label for="ra">This person</label><select id="ra"></select></div>
+      <div><label for="rb">shouldn't draw</label><select id="rb"></select></div>
+      <div style="flex:0 1 150px"><label for="rm">Direction</label>
+        <select id="rm"><option value="both">either way</option><option value="one">just one way</option></select></div>
+      <div style="flex:0 0 auto"><button type="submit">Add rule</button></div>
+    </form>
+    <ul id="rules" class="people"></ul>
+    <div id="ruleErr" class="notice err hidden"></div>
+  </section>
+
+  <section id="logCard" class="card dim hidden">
+    <h2>What's happened</h2>
+    <p class="hint" style="margin-top:0">This is everything you can see. Who drew whom never appears here.</p>
+    <ul id="log" class="log"></ul>
+  </section>
+</main>
+<script src="/app.js"></script>
+<script>
+const k = hashParam('k')
+let state = null
+
+async function act(data, errId) {
+  try { state = await api('/api/group', { k, ...data }); render() }
+  catch (e) { showErr(errId, e.message) }
+}
+
+function inviteUrl(t) { return `${location.origin}/envelope#i=${t}` }
+
+function render() {
+  ;['drawErr', 'peopleErr', 'ruleErr'].forEach(hide)
+  const { group: g, people, exclusions, log } = state
+  remember('organise', k, g.name)
+  document.title = `${g.name} · Sealed Santa`
+  ;['top', 'drawCard', 'peopleCard', 'rulesCard', 'logCard'].forEach(show)
+  $('gname').textContent = g.name
+  const live = people.filter((p) => p.status === 'in')
+  $('gmeta').textContent = `${live.length} people · ${money(g, g.budget)} budget${g.date ? ' · swap on ' + prettyDate(g.date) : ''}`
+  const drawn = g.status === 'drawn'
+  $('status').textContent = drawn ? 'Sealed' : 'Collecting wishlists'
+  $('status').className = 'chip ' + (drawn ? 'wax' : 'gold')
+
+  const opened = live.filter((p) => p.claimed).length
+  const wished = live.filter((p) => p.hasWishlist).length
+  if (drawn) {
+    $('drawTitle').textContent = 'Names are drawn and sealed'
+    $('drawText').textContent = `${opened} of ${live.length} have opened their envelope link. Dropouts and late joiners are handled with the fewest possible changes.`
+    $('drawBtn').textContent = 'Redraw everyone'
+    $('drawBtn').className = 'ghost'
+  } else {
+    $('drawTitle').textContent = 'Ready when you are'
+    $('drawText').textContent = `${opened} of ${live.length} have opened their link and ${wished} have a wishlist. You can draw now; people can still add wishlists afterwards.`
+    $('drawBtn').textContent = 'Draw names'
+    $('drawBtn').className = 'big'
+  }
+
+  $('people').innerHTML = people.map((p) => {
+    const chips = p.status !== 'in' ? '<span class="chip">dropped out</span>'
+      : `${p.claimed ? '<span class="chip ok">opened</span>' : '<span class="chip">not opened</span>'}
+         ${p.hasWishlist ? '<span class="chip gold">wishlist</span>' : ''}`
+    const actions = p.status !== 'in' ? '' : `
+      ${p.invite ? `<button class="small ghost" data-copy="${p.invite}">Copy invite</button>
+        <a class="btn small pine" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`🎁 Your Secret Santa envelope for ${g.name}: ${inviteUrl(p.invite)} (only open it yourself — it locks to your phone)`)}">WhatsApp</a>` : ''}
+      <button class="small ghost" data-drop="${p.id}" data-name="${esc(p.name)}">Drop out</button>`
+    return `<li class="${p.status !== 'in' ? 'dropped' : ''}"><span class="who">${esc(p.name)}<small>${esc(p.city || '')}</small></span>${chips}${actions}</li>`
+  }).join('')
+
+  const opts = live.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')
+  $('ra').innerHTML = opts; $('rb').innerHTML = opts
+  if (live[1]) $('rb').value = live[1].id
+  const nameOf = (id) => esc(people.find((p) => p.id === id)?.name || '?')
+  $('rules').innerHTML = exclusions.length ? exclusions.map((x) =>
+    `<li><span class="who">${nameOf(x.a)} ${x.mutual ? '⇄' : '→'} ${nameOf(x.b)}</span>
+     <button class="small ghost" data-unex="${x.a}|${x.b}">Remove</button></li>`).join('')
+    : '<li><span class="who" style="font-weight:400;color:var(--muted)">No rules yet.</span></li>'
+
+  $('log').innerHTML = log.map((l) => `<li><time>${new Date(l.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time><span>${esc(l.text)}</span></li>`).join('')
+}
+
+$('drawBtn').addEventListener('click', async () => {
+  const redraw = state.group.status === 'drawn'
+  if (redraw && !window.confirm('Redraw everyone? Every envelope will change.')) return
+  $('drawBtn').disabled = true
+  await act({ action: 'draw', redraw }, 'drawErr')
+  $('drawBtn').disabled = false
+})
+$('addForm').addEventListener('submit', (e) => { e.preventDefault(); const n = val('newName').trim(); if (n) act({ action: 'add', name: n }, 'peopleErr').then(() => ($('newName').value = '')) })
+$('ruleForm').addEventListener('submit', (e) => { e.preventDefault(); act({ action: 'exclude', a: val('ra'), b: val('rb'), mutual: val('rm') === 'both' }, 'ruleErr') })
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t) return
+  if (t.dataset.copy) {
+    await navigator.clipboard.writeText(inviteUrl(t.dataset.copy)).catch(() => {})
+    t.textContent = 'Copied ✓'; setTimeout(() => (t.textContent = 'Copy invite'), 1500)
+  } else if (t.dataset.drop) {
+    if (window.confirm(`${t.dataset.name} is dropping out?`)) act({ action: 'drop', id: t.dataset.drop }, 'peopleErr')
+  } else if (t.dataset.unex) {
+    const [a, b] = t.dataset.unex.split('|'); act({ action: 'unexclude', a, b }, 'ruleErr')
+  }
+})
+
+if (!k) showErr('loadErr', 'This page needs your organiser link.')
+else api('/api/group?k=' + encodeURIComponent(k)).then((s) => { state = s; render() }).catch((e) => showErr('loadErr', e.message))
+</script>
+</body>
+</html>
