@@ -112,7 +112,7 @@ button.pine:hover { background: #18573a; }
 
 /* the envelope */
 .envelope {
-  position: relative; margin: 26px auto 8px; width: min(420px, 100%); aspect-ratio: 1.6;
+  position: relative; display: block; margin: 26px auto 8px; width: min(420px, 100%); aspect-ratio: 1.6;
   background: linear-gradient(160deg, var(--paper) 0%, var(--paper-2) 100%);
   border-radius: 10px; box-shadow: var(--shadow); cursor: pointer; overflow: hidden; border: 0; padding: 0;
 }

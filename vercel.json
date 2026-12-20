@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "outputDirectory": "public",
+  "buildCommand": "",
+  "functions": { "api/*.js": { "maxDuration": 30 } },
+  "regions": ["bom1"]
+}
