@@ -56,3 +56,13 @@ Sealed Santa runs a Secret Santa for friends in different cities. The draw respe
 Live: https://sealed-santa.vercel.app
 Code: https://github.com/shineyrbl-byte/sealed-santa
 Built for WeMakeDevs Winter Hacks 2026.
+
+## Form answers
+
+See the conversation copy; summary of key points kept here for reference:
+- AWS open source: Strands Agents TypeScript SDK — `tool()` + zod tools (`get_my_recipient`, `get_exchange_rules`, argument-free and bound to the giver's envelope), `structuredOutputSchema` for validated gift cards.
+- AWS services: Amazon Bedrock — Claude Haiku 4.5 via `us.anthropic.claude-haiku-4-5-20251001-v1:0`, us-east-1, ~5 s per turn, 12 requests/person cap.
+- Org SCP denies Lambda, DynamoDB, Amplify, Cognito, SNS, EC2 on this account; app hosted on Vercel + Turso.
+- Feedback (dislikes): opaque SCP denies; confusing inference-profile IDs; long-lived keys needed on non-AWS hosts + AWS_REGION clash; CLI v1 deprecation noise.
+- Feedback (likes): Strands zod tools + structured output with retries; Haiku 4.5 on Bedrock latency/cost; zero-config credential pickup.
+- Extra video line for architecture + learning at 2:15.
