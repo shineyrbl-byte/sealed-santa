@@ -2,7 +2,7 @@
 
 **Secret Santa where nobody peeks, not even the organiser.** For friends scattered across cities this winter: set a budget, keep couples apart, send everyone a private envelope, and when someone drops out the night before, *one* envelope quietly changes and nobody else learns a thing.
 
-**Live:** https://sealed-santa.vercel.app · **Demo video:** https://youtube.com/shorts/YN1lGZbtRs0 · Built for **WeMakeDevs Winter Hacks** (Dec 17–20, 2026) with **Strands Agents** (AWS open source) on **Amazon Bedrock**.
+**Live:** https://sealed-santa.vercel.app · Built for **WeMakeDevs Winter Hacks** (Dec 17–20, 2026) with **Strands Agents** (AWS open source) on **Amazon Bedrock**.
 
 ## Who it's for
 
