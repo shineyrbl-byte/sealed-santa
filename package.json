@@ -1,0 +1,21 @@
+{
+  "name": "sealed-santa",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/",
+    "dev": "node scripts/dev.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@strands-agents/sdk": "^1.29.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
